@@ -3,7 +3,7 @@
 **[Configuration Guide — setup, Google Drive authorization, and required API access](https://lovintexas.github.io/eisy-backup/)**
 
 
-**Version 1.3.0**
+**Version 1.3.2**
 
 ## Overview
 
@@ -267,6 +267,14 @@ If two systems use the same folder, the backup retention policy on
 either system may delete backups created by the other system.
 
 ## Version History
+
+**1.3.2 — HTTPS redirect and login improvements**
+
+- Automatically redirects HTTP requests to HTTPS on port 8768.
+- Supports pressing Enter to submit the login form.
+- Preserves HTTPS authentication and existing backup functionality.
+
+
 
 **1.3.0 — PG3x Google OAuth and optional cloud backups**
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.2 — HTTPS Redirect and Login Improvements
+
+- Added automatic HTTP-to-HTTPS redirects on port 8768.
+- Added Enter-key submission for the login form.
+- Preserved HTTPS authentication using a local Uvicorn backend.
+
+
 ## 1.2.0 — USB Backup Support
 
 - Added USB Backup Storage listing and direct ZIP downloads in the web interface.

@@ -17,6 +17,8 @@ BASE = Path(__file__).resolve().parent
 
 web_server = None
 web_thread = None
+gateway_server = None
+gateway_thread = None
 google_oauth = None
 
 
@@ -41,7 +43,7 @@ def load_config_doc(polyglot):
 
 
 def start_web_server(plugin_token=None):
-    global web_server, web_thread
+    global web_server, web_thread, gateway_server, gateway_thread
 
     if web_thread is not None and web_thread.is_alive():
         return
@@ -65,8 +67,8 @@ def start_web_server(plugin_token=None):
 
     config = uvicorn.Config(
         app,
-        host="0.0.0.0",
-        port=8768,
+        host="127.0.0.1",
+        port=8769,
         ssl_certfile=str(cert),
         ssl_keyfile=str(key),
         access_log=False,
@@ -80,11 +82,28 @@ def start_web_server(plugin_token=None):
         daemon=True,
     )
     web_thread.start()
-    LOGGER.info("eisy Backup HTTPS server thread started")
+    try:
+        from https_gateway import start_gateway
+        gateway_server, gateway_thread = start_gateway(port=8768, backend_port=8769)
+    except Exception:
+        web_server.should_exit = True
+        web_thread.join(timeout=5)
+        web_server = None
+        web_thread = None
+        raise
+    LOGGER.info("eisy Backup HTTPS gateway started on port 8768")
 
 
 def stop_web_server():
-    global web_server, web_thread
+    global web_server, web_thread, gateway_server, gateway_thread
+
+    if gateway_server is not None:
+        gateway_server.shutdown()
+        gateway_server.server_close()
+    if gateway_thread is not None and gateway_thread.is_alive():
+        gateway_thread.join(timeout=5)
+    gateway_server = None
+    gateway_thread = None
 
     if web_server is not None:
         web_server.should_exit = True
@@ -113,7 +132,7 @@ atexit.register(stop_web_server)
 if __name__ == "__main__":
     try:
         polyglot = udi_interface.Interface([])
-        polyglot.start("1.3.1")
+        polyglot.start("1.3.2")
 
         isy = udi_interface.ISY(polyglot)
 

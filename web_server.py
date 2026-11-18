@@ -1012,9 +1012,9 @@ th{color:#687586}
 
 <div id="loginPanel" class="hidden">
 <label>Username</label>
-<input id="loginUsername" value="admin" autocomplete="username">
+<input id="loginUsername" value="admin" autocomplete="username" onkeydown="if(event.key==='Enter'){event.preventDefault();login();}">
 <label>Password</label>
-<input id="loginPassword" type="password" autocomplete="current-password">
+<input id="loginPassword" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();login();}">
 <button onclick="login()">Login</button>
 <p><a href="#" onclick="showRecovery();return false">Recover password</a></p>
 </div>
@@ -1746,11 +1746,17 @@ if __name__ == "__main__":
     if not key.is_file():
         raise RuntimeError(f"HTTPS key missing: {key}")
 
-    uvicorn.run(
-        app,
-        host="0.0.0.0",
-        port=8768,
-        ssl_certfile=str(cert),
-        ssl_keyfile=str(key),
-        access_log=False
-    )
+    from https_gateway import start_gateway
+    gateway, thread = start_gateway(port=8768, backend_port=8769)
+    try:
+        uvicorn.run(
+            app,
+            host="127.0.0.1",
+            port=8769,
+            ssl_certfile=str(cert),
+            ssl_keyfile=str(key),
+            access_log=False
+        )
+    finally:
+        gateway.shutdown()
+        gateway.server_close()
