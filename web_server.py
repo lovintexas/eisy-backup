@@ -1647,22 +1647,13 @@ async function refreshHistory(){
  }catch(e){document.getElementById('history').textContent='Unable to load history.';}
 }
 
-async function downloadBackup(filename){
- try{
-  const r=await apiFetch('/api/backup/download/'+encodeURIComponent(filename));
-  if(!r.ok)throw new Error('Backup download unavailable');
-  const blob=await r.blob();
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;
-  a.download=filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
- }catch(e){
-  alert(e.message);
- }
+function downloadBackup(filename){
+ const a=document.createElement('a');
+ a.href='/api/backup/download/'+encodeURIComponent(filename);
+ a.download=filename;
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
 }
 
 document.getElementById('history').addEventListener('click',function(event){
