@@ -1,3 +1,13 @@
+## v1.4.0 - 2026-12-18
+
+- Added reporting of files and directories skipped by the native eisy backup routine.
+- Backup history displays affected plugin names, slot numbers and skipped paths.
+- Added live backup completion warnings to the web interface.
+- Added IoX backup warning status and result values.
+- Added Affected Plugins and Skipped Files/Directories drivers.
+- Older backups without skipped-file metadata are identified as unknown.
+- Backups completed with warnings remain available for download and external backup copies.
+
 # Changelog
 
 ## 1.3.2 — HTTPS Redirect and Login Improvements

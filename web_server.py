@@ -263,12 +263,27 @@ def backup_worker():
         except Exception:
             LOGGER.exception("Unable to persist USB backup result")
 
+        skipped = (result.get("metadata") or {}).get(
+            "sysInfo", {}).get("plugins", {}).get("skippedFiles")
+
         with state_lock:
-            backup_state["status"] = "Backup completed successfully"
+            if isinstance(skipped, list) and skipped:
+                backup_state["status"] = (
+                    f"Backup completed with warnings: "
+                    f"{len(skipped)} affected plugin(s)"
+                )
+            elif not isinstance(skipped, list):
+                backup_state["status"] = (
+                    "Backup completed (skipped files not reported)"
+                )
+            else:
+                backup_state["status"] = "Backup completed successfully"
             backup_state["last_backup"] = result
             backup_state["error"] = None
 
-        update_iox_backup_status(1)
+        update_iox_backup_status(
+            4 if isinstance(skipped, list) and skipped else 1
+        )
         update_iox_usb_backup_result({
             "Success": 1,
             "Failed": 2,
@@ -1609,7 +1624,10 @@ async function refreshStatus(){
   }
   lastObservedBackupRunning=s.running;
   el.textContent=s.status;
-  el.className='status '+(s.error?'error':(s.running?'':'success'));
+  const skipped=s.last_backup?.metadata?.sysInfo?.plugins?.skippedFiles;
+  const warnings=!s.running&&!s.error&&Array.isArray(skipped)&&skipped.length>0;
+  el.className='status '+(s.error?'error':(s.running||warnings?'':'success'));
+  el.style.color=warnings?'#b7791f':'';
   document.getElementById('last').textContent=s.error?s.error:(s.last_backup?'Last backup: '+s.last_backup.filename:'');
   document.getElementById('backupButton').disabled=s.running;
  }catch(e){}
@@ -1634,13 +1652,37 @@ async function refreshHistory(){
    const date=new Date(item.date).toLocaleString();
    const size=item.size?(item.size/1048576).toFixed(1)+' MB':'—';
    const success=item.status==='successful'||(item.status===undefined&&item.successful);
-   const result=success?'<span style="color:#25804b">Success</span>':item.status==='running'?'<span>Running</span>':'<span style="color:#b42318">Failed</span>';
+   const skipped=item.metadata?.sysInfo?.plugins?.skippedFiles;
+   const reported=Array.isArray(skipped);
+   const warnings=success&&reported&&skipped.length>0;
+   const result=success
+    ? (warnings
+       ? '<span style="color:#b7791f">Success with warnings</span>'
+       : reported
+         ? '<span style="color:#25804b">Success</span>'
+         : '<span>Success (skipped files not reported)</span>')
+    : item.status==='running'
+      ? '<span>Running</span>'
+      : '<span style="color:#b42318">Failed</span>';
    const filename=escapeHtml(item.filename||'—');
    const download=item.local_available
     ? '<button type="button" class="download-backup" data-filename="'+filename+'">Download</button>'
     : '—';
    html+='<tr><td>'+date+'</td><td>'+result+'</td><td>'+filename+'</td><td>'+size+'</td><td>'+escapeHtml(item.google_drive||'—')+'</td><td>'+download+'</td></tr>';
-   if(item.error)html+='<tr><td colspan="6" style="color:#b42318">Error: '+item.error+'</td></tr>';
+   if(warnings){
+    html+='<tr><td colspan="6" style="color:#b7791f">';
+    html+='<strong>Backup warnings: '+skipped.length+' affected plugin(s)</strong>';
+    for(const plugin of skipped){
+     html+='<div style="margin-top:8px"><strong>Slot '+escapeHtml(plugin.profileNum)+' — '+escapeHtml(plugin.name)+'</strong></div>';
+     if(Array.isArray(plugin.files)){
+      for(const file of plugin.files){
+       html+='<div style="padding-left:20px;overflow-wrap:anywhere">'+escapeHtml(file)+'</div>';
+      }
+     }
+    }
+    html+='</td></tr>';
+   }
+   if(item.error)html+='<tr><td colspan="6" style="color:#b42318">Error: '+escapeHtml(item.error)+'</td></tr>';
   }
   html+='</tbody></table>';
   document.getElementById('history').innerHTML=html;

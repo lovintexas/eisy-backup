@@ -9,6 +9,8 @@
       <st id="GV4" editor="GoogleBoolean" />
       <st id="GV5" editor="GoogleAuthStatus" />
       <st id="GV6" editor="GoogleBackupResult" />
+      <st id="GV7" editor="BackupWarningCount" />
+      <st id="GV8" editor="BackupWarningCount" />
     </sts>
     <cmds>
       <sends />

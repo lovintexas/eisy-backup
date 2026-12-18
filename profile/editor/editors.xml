@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <editors>
   <editor id="BackupStatus">
-    <range uom="25" subset="0,1,2,3" nls="BACKUPSTATUS" />
+    <range uom="25" subset="0,1,2,3,4" nls="BACKUPSTATUS" />
   </editor>
   <editor id="BackupRetention">
     <range uom="56" min="1" max="60" prec="0" />
@@ -10,7 +10,7 @@
     <range uom="151" min="0" max="9999999999" prec="0" />
   </editor>
   <editor id="BackupResult">
-    <range uom="25" subset="0,1,2" nls="BACKUPRESULT" />
+    <range uom="25" subset="0,1,2,3,4" nls="BACKUPRESULT" />
   </editor>
   <editor id="USBStatus">
     <range uom="25" subset="0,1,2" nls="USBSTATUS" />
@@ -32,5 +32,8 @@
   </editor>
   <editor id="GoogleBackupResult">
     <range uom="25" subset="0,1,2,3" nls="GOOGLERESULT" />
+  </editor>
+  <editor id="BackupWarningCount">
+    <range uom="56" min="-1" max="2147483647" prec="0" />
   </editor>
 </editors>

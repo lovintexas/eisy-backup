@@ -67,6 +67,38 @@ When a successful backup ZIP is still available locally, a **Download** button a
 
 The plugin retains only the newest local backup archive during normal operation. Older backups must be retrieved from Google Drive.
 
+### Backup Warnings and Skipped Files
+
+On supported eisy firmware, the native backup routine reports files
+and directories that could not be included in a backup.
+
+The plugin displays:
+
+- Success when no skipped files are reported.
+- Success with Warnings when files or directories were skipped.
+- Success (skipped files not reported) when this metadata is unavailable.
+- The name, slot number and skipped paths of each affected plugin.
+
+Warnings are preserved in backup history, including previous backups
+that contain skipped-file metadata.
+
+Backups completed with warnings remain available for download,
+Google Drive upload and USB backup, but may not contain all plugin data.
+
+#### IoX Warning Reporting
+
+- **Backup Status:** Completed with Warnings (4).
+- **Last Backup Result:** Success with Warnings (3), or
+  Success - Skipped Files Unknown (4).
+- **Affected Plugins (GV7):** Number of affected plugins.
+- **Skipped Files/Directories (GV8):** Number of skipped path entries.
+
+A count of 0 indicates no reported skipped entries.
+A count of -1 indicates that the information is unavailable.
+
+IoX programs can use these drivers to generate notifications
+when a backup completes with warnings.
+
 ## Restoring a Backup
 
 1. Obtain the required backup ZIP from the local Download button or Google Drive.
@@ -267,6 +299,13 @@ If two systems use the same folder, the backup retention policy on
 either system may delete backups created by the other system.
 
 ## Version History
+
+**1.4.0 — Backup warning reporting**
+
+- Added skipped-file reporting to backup history and live backup status.
+- Added IoX warning statuses and skipped-file count drivers.
+- Preserved compatibility with older backup metadata.
+
 
 **1.3.2 — HTTPS redirect and login improvements**
 

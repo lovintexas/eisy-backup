@@ -49,3 +49,9 @@ GOOGLERESULT-0 = Never Run
 GOOGLERESULT-1 = Success
 GOOGLERESULT-2 = Failed
 GOOGLERESULT-3 = Skipped
+
+BACKUPSTATUS-4 = Completed with Warnings
+BACKUPRESULT-3 = Success with Warnings
+BACKUPRESULT-4 = Success - Skipped Files Unknown
+ST-controller-GV7-NAME = Affected Plugins
+ST-controller-GV8-NAME = Skipped Files/Directories

@@ -12,7 +12,9 @@ class Controller(udi_interface.Node):
         {'driver': 'GV3', 'value': 0, 'uom': 25, 'name': 'Last Backup Result'},
         {'driver': 'GV4', 'value': 0, 'uom': 25, 'name': 'Google Drive Backup Enabled'},
         {'driver': 'GV5', 'value': 0, 'uom': 25, 'name': 'Google Authentication'},
-        {'driver': 'GV6', 'value': 0, 'uom': 25, 'name': 'Last Google Backup Result'}
+        {'driver': 'GV6', 'value': 0, 'uom': 25, 'name': 'Last Google Backup Result'},
+        {'driver': 'GV7', 'value': -1, 'uom': 56, 'name': 'Affected Plugins'},
+        {'driver': 'GV8', 'value': -1, 'uom': 56, 'name': 'Skipped Files/Directories'}
     ]
 
     def __init__(self, polyglot):
@@ -73,6 +75,8 @@ class Controller(udi_interface.Node):
         if completed is None:
             self.setDriver('GV2', 0)
             self.setDriver('GV3', 0)
+            self.setDriver('GV7', -1)
+            self.setDriver('GV8', -1)
             return
 
         try:
@@ -80,15 +84,34 @@ class Controller(udi_interface.Node):
                 completed['completed'].replace('Z', '+00:00')
             ).timestamp())
             self.setDriver('GV2', timestamp)
-            self.setDriver(
-                'GV3', 1 if completed['status'] == 'successful' else 2
-            )
+            skipped = (completed.get('metadata') or {}).get(
+                'sysInfo', {}).get('plugins', {}).get('skippedFiles')
+
+            if completed['status'] == 'failed':
+                result = 2
+                affected = -1
+                files = -1
+            elif not isinstance(skipped, list):
+                result = 4
+                affected = -1
+                files = -1
+            else:
+                result = 3 if skipped else 1
+                affected = len(skipped)
+                files = sum(
+                    len(plugin.get('files', []))
+                    for plugin in skipped
+                )
+
+            self.setDriver('GV7', affected)
+            self.setDriver('GV8', files)
+            self.setDriver('GV3', result)
         except (ValueError, TypeError, OverflowError):
             LOGGER.exception("Invalid backup completion timestamp")
 
     def update_backup_status(self, value):
         self.setDriver('ST', value)
-        if value in (1, 3):
+        if value in (1, 3, 4):
             self.update_backup_history()
             self.update_google_status()
 
